@@ -19,6 +19,28 @@ const apiTokenRoutes = require('./routes/apiToken');
 // Initialize Express app
 const app = express();
 
+const swaggerUi = require('swagger-ui-express');
+const swaggerJsdoc = require('swagger-jsdoc');
+
+const swaggerOptions = {
+  definition: {
+    openapi: '3.0.0',
+    info: {
+      title: 'Alumni Influencer Platform API',
+      version: '1.0.0',
+      description: 'API documentation for the Alumni Influencer Platform',
+    },
+    servers: [
+      { url: 'http://localhost:4000/api' }
+    ],
+  },
+  apis: ['./src/routes/*.js'], 
+};
+
+const swaggerSpec = swaggerJsdoc(swaggerOptions);
+
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+
 // Security middleware
 app.use(helmet());
 app.use(cors({
