@@ -1,0 +1,400 @@
+{
+  "info": {
+    "name": "Alumni Influencer Platform API",
+    "description": "Production-ready API for Alumni Influencer Platform with blind bidding system",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "profileId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/auth/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student@iit.edu\",\n  \"password\": \"SecurePass123!\",\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Verify Email",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/auth/verify-email/{{token}}"
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student@iit.edu\",\n  \"password\": \"SecurePass123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/auth/forgot-password",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student@iit.edu\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/auth/reset-password/{{token}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"newPassword\": \"NewSecurePass123!\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profiles",
+      "item": [
+        {
+          "name": "Create Profile",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/profiles/",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"biography\": \"Passionate software engineer with 5+ years experience\",\n  \"linkedinUrl\": \"https://linkedin.com/in/johndoe\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/profiles/{{userId}}",
+            "header": []
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/api/profiles/",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"biography\": \"Updated biography here\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Upload Profile Image",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/profiles/upload-image",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "profileImage",
+                  "type": "file",
+                  "src": "path/to/image.jpg"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Degrees",
+      "item": [
+        {
+          "name": "Add Degree",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/profiles/degrees",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Bachelor of Engineering in Computer Science\",\n  \"universityUrl\": \"https://iit.edu\",\n  \"completionDate\": \"2022-05-15\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Degrees",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/profiles/{{userId}}/degrees"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Certifications",
+      "item": [
+        {
+          "name": "Add Certification",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/profiles/certifications",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"AWS Solutions Architect\",\n  \"courseUrl\": \"https://aws.amazon.com\",\n  \"completionDate\": \"2023-08-20\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Certifications",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/profiles/{{userId}}/certifications"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Employment",
+      "item": [
+        {
+          "name": "Add Employment",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/profiles/employment",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company\": \"Tech Corporation\",\n  \"position\": \"Senior Software Engineer\",\n  \"startDate\": \"2020-01-15\",\n  \"endDate\": \"2023-12-31\",\n  \"isCurrentPosition\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Employment History",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/profiles/{{userId}}/employment"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bidding",
+      "item": [
+        {
+          "name": "Place Bid",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/bids/place",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bidAmount\": 150.00\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Bid History",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/bids/history/{{userId}}"
+          }
+        },
+        {
+          "name": "Get Today's Bids",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/bids/today",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Get Featured Alumnus",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/bids/featured"
+          }
+        }
+      ]
+    },
+    {
+      "name": "API Tokens",
+      "item": [
+        {
+          "name": "Generate API Token",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/tokens/generate",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tokenName\": \"Mobile App API Key\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List Tokens",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/tokens/list",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Get Token Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/tokens/stats",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/health"
+      }
+    }
+  ]
+}
