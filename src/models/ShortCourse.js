@@ -34,7 +34,7 @@ const ShortCourse = sequelize.define(
     timestamps: true,
     tableName: 'short_courses',
     indexes: [
-      { fields: ['profileId'] },
+      { fields: ['profile_id'] },
     ],
   }
 );

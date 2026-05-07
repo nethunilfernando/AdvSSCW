@@ -34,7 +34,7 @@ const License = sequelize.define(
     timestamps: true,
     tableName: 'licenses',
     indexes: [
-      { fields: ['profileId'] },
+      { fields: ['profile_id'] },
     ],
   }
 );

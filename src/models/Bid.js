@@ -38,10 +38,10 @@ const Bid = sequelize.define(
     timestamps: true,
     tableName: 'bids',
     indexes: [
-      { fields: ['userId'] },
-      { fields: ['bidDate'] },
-      { fields: ['userId', 'bidDate'], unique: true },
-      { fields: ['bidStatus'] },
+      { fields: ['user_id'] },
+      { fields: ['bid_date'] },
+      { fields: ['user_id', 'bid_date'], unique: true },
+      { fields: ['bid_status'] },
     ],
   }
 );

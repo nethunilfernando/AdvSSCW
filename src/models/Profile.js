@@ -50,7 +50,7 @@ const Profile = sequelize.define(
     timestamps: true,
     tableName: 'profiles',
     indexes: [
-      { fields: ['userId'], unique: true },
+      { fields: ['user_id'], unique: true },
     ],
   }
 );

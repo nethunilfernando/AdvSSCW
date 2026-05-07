@@ -34,7 +34,7 @@ const Certification = sequelize.define(
     timestamps: true,
     tableName: 'certifications',
     indexes: [
-      { fields: ['profileId'] },
+      { fields: ['profile_id'] },
     ],
   }
 );
