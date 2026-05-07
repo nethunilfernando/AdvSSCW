@@ -42,7 +42,7 @@ const EmploymentHistory = sequelize.define(
     timestamps: true,
     tableName: 'employment_history',
     indexes: [
-      { fields: ['profileId'] },
+      { fields: ['profile_id'] },
     ],
   }
 );

@@ -43,9 +43,9 @@ const APIToken = sequelize.define(
     timestamps: true,
     tableName: 'api_tokens',
     indexes: [
-      { fields: ['userId'] },
+      { fields: ['user_id'] },
       { fields: ['token'] },
-      { fields: ['revokedAt'] },
+      { fields: ['revoked_at'] },
     ],
   }
 );

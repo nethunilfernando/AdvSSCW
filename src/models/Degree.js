@@ -34,7 +34,7 @@ const Degree = sequelize.define(
     timestamps: true,
     tableName: 'degrees',
     indexes: [
-      { fields: ['profileId'] },
+      { fields: ['profile_id'] },
     ],
   }
 );

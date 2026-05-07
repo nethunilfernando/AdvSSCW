@@ -65,8 +65,8 @@ const User = sequelize.define(
     tableName: 'users',
     indexes: [
       { fields: ['email'] },
-      { fields: ['isEmailVerified'] },
-      { fields: ['createdAt'] },
+      { fields: ['is_email_verified'] },
+      { fields: ['created_at'] },
     ],
   }
 );
