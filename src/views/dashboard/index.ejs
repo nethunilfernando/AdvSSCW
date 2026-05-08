@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/public/css/dashboard.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">AR Alumni University client</p>
+      <h1>Alumni Analytics Dashboard</h1>
+    </div>
+    <nav class="nav-actions" aria-label="Account actions">
+      <a href="/dashboard/login">Login</a>
+      <a href="/dashboard/register">Register</a>
+      <a href="/dashboard/reset-password">Reset Password</a>
+      <button type="button" id="logoutButton">Logout</button>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <section class="filters-panel" aria-labelledby="filtersTitle">
+      <h2 id="filtersTitle">View Alumni</h2>
+      <form method="get" action="/dashboard" class="filters-form">
+        <label>
+          Search
+          <input type="search" name="search" value="<%= filters.search || '' %>" placeholder="Name, employer, job title">
+        </label>
+
+        <label>
+          Programme
+          <select name="programme">
+            <option value="">All programmes</option>
+            <% options.programmes.forEach((programme) => { %>
+              <option value="<%= programme %>" <%= filters.programme === programme ? 'selected' : '' %>><%= programme %></option>
+            <% }) %>
+          </select>
+        </label>
+
+        <label>
+          Graduation date
+          <select name="graduationYear">
+            <option value="">All years</option>
+            <% options.graduationYears.forEach((year) => { %>
+              <option value="<%= year %>" <%= filters.graduationYear === year ? 'selected' : '' %>><%= year %></option>
+            <% }) %>
+          </select>
+        </label>
+
+        <label>
+          Industry sector
+          <select name="industrySector">
+            <option value="">All sectors</option>
+            <% options.industrySectors.forEach((sector) => { %>
+              <option value="<%= sector %>" <%= filters.industrySector === sector ? 'selected' : '' %>><%= sector %></option>
+            <% }) %>
+          </select>
+        </label>
+
+        <div class="filter-actions">
+          <button type="submit">Apply Filters</button>
+          <a href="/dashboard">Clear</a>
+        </div>
+      </form>
+    </section>
+
+    <section class="summary-grid" aria-label="Dashboard summary">
+      <article>
+        <span>Total alumni</span>
+        <strong><%= stats.totalAlumni %></strong>
+      </article>
+      <article>
+        <span>Employed alumni</span>
+        <strong><%= stats.employedAlumni %></strong>
+      </article>
+      <article>
+        <span>Programmes</span>
+        <strong><%= stats.programmes %></strong>
+      </article>
+      <article>
+        <span>Industry sectors</span>
+        <strong><%= stats.sectors %></strong>
+      </article>
+    </section>
+
+    <section class="content-grid">
+      <article class="panel alumni-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Filtered by programme, graduation date, industry sector</p>
+            <h2>Alumni Directory</h2>
+          </div>
+          <span><%= alumni.length %> results</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Alumni</th>
+                <th>Programme</th>
+                <th>Graduation</th>
+                <th>Industry</th>
+                <th>Current role</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (alumni.length === 0) { %>
+                <tr>
+                  <td colspan="5" class="empty">No alumni match the selected filters.</td>
+                </tr>
+              <% } %>
+              <% alumni.forEach((person) => { %>
+                <tr>
+                  <td>
+                    <strong><%= person.name %></strong>
+                    <small><%= person.email %></small>
+                  </td>
+                  <td><%= person.programme %></td>
+                  <td><%= person.graduationYear %></td>
+                  <td><%= person.industrySector %></td>
+                  <td>
+                    <strong><%= person.jobTitle %></strong>
+                    <small><%= person.employer %></small>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Trends charts and graphs</p>
+            <h2>Employment by Industry Sector</h2>
+          </div>
+        </div>
+        <%- include('../partials/barChart', { items: charts.employmentBySector, total: Math.max(stats.totalAlumni, 1) }) %>
+      </article>
+
+      <article class="panel">
+        <h2>Curriculum Skills Gap</h2>
+        <%- include('../partials/barChart', { items: charts.curriculumSkillsGap, total: Math.max(stats.totalAlumni, 1) }) %>
+      </article>
+
+      <article class="panel">
+        <h2>Most Common Job Titles</h2>
+        <%- include('../partials/barChart', { items: charts.commonJobTitles, total: Math.max(stats.totalAlumni, 1) }) %>
+      </article>
+
+      <article class="panel">
+        <h2>Top Employers</h2>
+        <%- include('../partials/barChart', { items: charts.topEmployers, total: Math.max(stats.totalAlumni, 1) }) %>
+      </article>
+
+      <article class="panel">
+        <h2>Geographic Distribution</h2>
+        <%- include('../partials/barChart', { items: charts.geographicDistribution, total: Math.max(stats.totalAlumni, 1) }) %>
+      </article>
+    </section>
+  </main>
+
+  <script src="/public/js/dashboard.js"></script>
+</body>
+</html>

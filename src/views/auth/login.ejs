@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/public/css/dashboard.css">
+</head>
+<body class="auth-page">
+  <main class="auth-shell">
+    <a class="back-link" href="/dashboard">Back to dashboard</a>
+    <section class="auth-panel" data-mode="<%= mode %>">
+      <p class="eyebrow">AR Alumni University client</p>
+      <h1><%= title %></h1>
+
+      <form id="authForm" class="filters-form" data-token="<%= typeof token !== 'undefined' ? token : '' %>">
+        <% if (mode === 'register') { %>
+          <label>
+            First name
+            <input type="text" name="firstName" required>
+          </label>
+          <label>
+            Last name
+            <input type="text" name="lastName" required>
+          </label>
+        <% } %>
+
+        <% if (mode !== 'reset-confirm') { %>
+          <label>
+            Email
+            <input type="email" name="email" required>
+          </label>
+        <% } %>
+
+        <% if (mode === 'reset-confirm') { %>
+          <label>
+            New password
+            <input type="password" name="newPassword" required minlength="8">
+          </label>
+        <% } else if (mode !== 'reset') { %>
+          <label>
+            Password
+            <input type="password" name="password" required minlength="8">
+          </label>
+        <% } %>
+
+        <button type="submit"><%= title %></button>
+      </form>
+
+      <p id="authMessage" class="form-message" role="status"></p>
+
+      <div class="auth-links">
+        <a href="/dashboard/login">Login</a>
+        <a href="/dashboard/register">Register</a>
+        <a href="/dashboard/reset-password">Reset Password</a>
+      </div>
+    </section>
+  </main>
+  <script src="/public/js/auth.js"></script>
+</body>
+</html>
