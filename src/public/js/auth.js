@@ -31,7 +31,7 @@ if (form && panel) {
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        throw new Error(result.message || 'Request failed');
+        throw new Error(formatError(result));
       }
 
       if (mode === 'login' && result.data) {
@@ -42,10 +42,28 @@ if (form && panel) {
         return;
       }
 
-      message.textContent = result.message || 'Request completed successfully.';
+      message.innerHTML = formatSuccess(mode, result);
       form.reset();
     } catch (error) {
       message.textContent = error.message;
     }
   });
+}
+
+function formatError(result) {
+  if (Array.isArray(result.errors) && result.errors.length > 0) {
+    return result.errors.map((error) => error.message).join(' ');
+  }
+  return result.message || 'Request failed';
+}
+
+function formatSuccess(mode, result) {
+  const text = result.message || 'Request completed successfully.';
+  const url = result.data?.verificationUrl || result.data?.resetUrl;
+
+  if ((mode === 'register' || mode === 'reset') && url) {
+    return `${text}<br><a href="${url}">Open ${mode === 'register' ? 'verification' : 'reset'} link</a>`;
+  }
+
+  return text;
 }

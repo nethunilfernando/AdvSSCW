@@ -60,6 +60,24 @@ class MockDatabase {
     return user ? { dataValues: user, toJSON: () => user } : null;
   }
 
+  async findUserByEmailVerificationToken(token) {
+    for (const user of this.users.values()) {
+      if (user.emailVerificationToken === token) {
+        return { dataValues: user, toJSON: () => user };
+      }
+    }
+    return null;
+  }
+
+  async findUserByPasswordResetToken(token) {
+    for (const user of this.users.values()) {
+      if (user.passwordResetToken === token) {
+        return { dataValues: user, toJSON: () => user };
+      }
+    }
+    return null;
+  }
+
   async updateUser(id, updates) {
     const user = this.users.get(id);
     if (!user) return null;
