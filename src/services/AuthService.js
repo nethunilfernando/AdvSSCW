@@ -1,4 +1,3 @@
-const { User } = require('../models');
 const { hashPassword, comparePassword } = require('../utils/crypto');
 const { generateToken, generateRefreshToken, generateEmailVerificationToken, generatePasswordResetToken } = require('../utils/jwt');
 const { validateEmail, validateUniversityEmail, validatePassword } = require('../utils/validation');
@@ -50,85 +49,80 @@ class AuthService {
     });
 
     // Send verification email (in demo mode, this will be skipped)
+    const verificationUrl = `${this.getClientBaseUrl()}/dashboard/verify-email/${emailVerificationToken}`;
     try {
-      const verificationUrl = `${process.env.API_BASE_URL}/auth/verify-email/${emailVerificationToken}`;
-      await sendEmail({
-        to: email,
-        subject: 'Verify Your Email - Alumni Platform',
-        html: `<p>Click <a href="${verificationUrl}">here</a> to verify your email</p>`,
-      });
+      await sendEmail(
+        email,
+        'Verify Your Email - Alumni Platform',
+        `<p>Click <a href="${verificationUrl}">here</a> to verify your email.</p>`
+      );
     } catch (emailError) {
       console.warn('Email sending failed (demo mode):', emailError.message);
     }
 
-    return {
+    const response = {
       userId: user.dataValues.id,
       email: user.dataValues.email,
       firstName: user.dataValues.firstName,
       lastName: user.dataValues.lastName,
     };
-    await sendEmail(
-      email,
-      'Email Verification',
-      `<p>Click <a href="${verificationUrl}">here</a> to verify your email</p>`
-    );
 
-    return {
-      id: user.id,
-      email: user.email,
-      firstName: user.firstName,
-      lastName: user.lastName,
-    };
+    if (process.env.NODE_ENV !== 'production') {
+      response.verificationUrl = verificationUrl;
+    }
+
+    return response;
   }
 
   async verifyEmail(token) {
-    const user = await User.findOne({
-      where: { emailVerificationToken: token },
-    });
+    const user = await dbAdapter.findUserByEmailVerificationToken(token);
 
     if (!user) {
       throw new ValidationError('Invalid verification token');
     }
 
-    if (new Date() > user.emailVerificationTokenExpiry) {
+    const userData = this.toPlainUser(user);
+
+    if (new Date() > new Date(userData.emailVerificationTokenExpiry)) {
       throw new ValidationError('Verification token has expired');
     }
 
-    await user.update({
+    const updatedUser = await dbAdapter.updateUser(userData.id, {
       isEmailVerified: true,
       emailVerificationToken: null,
       emailVerificationTokenExpiry: null,
     });
 
-    return user;
+    return this.toPlainUser(updatedUser);
   }
 
   async login(email, password) {
-    const user = await User.findOne({ where: { email } });
+    const user = await dbAdapter.findUserByEmail(email);
+    const userData = user ? this.toPlainUser(user) : null;
 
-    if (!user || !await comparePassword(password, user.passwordHash)) {
+    if (!userData || !await comparePassword(password, userData.passwordHash)) {
       throw new UnauthorizedError('Invalid email or password');
     }
 
-    if (!user.isEmailVerified) {
+    if (!userData.isEmailVerified) {
       throw new UnauthorizedError('Email not verified. Please check your email for verification link');
     }
 
-    if (!user.isActive) {
+    if (!userData.isActive) {
       throw new UnauthorizedError('Account is inactive');
     }
 
-    await user.update({ lastLoginAt: new Date() });
+    await dbAdapter.updateUser(userData.id, { lastLoginAt: new Date() });
 
-    const token = generateToken({ id: user.id, email: user.email });
-    const refreshToken = generateRefreshToken({ id: user.id });
+    const token = generateToken({ id: userData.id, email: userData.email });
+    const refreshToken = generateRefreshToken({ id: userData.id });
 
     return {
       user: {
-        id: user.id,
-        email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName,
+        id: userData.id,
+        email: userData.email,
+        firstName: userData.firstName,
+        lastName: userData.lastName,
       },
       token,
       refreshToken,
@@ -136,7 +130,7 @@ class AuthService {
   }
 
   async initiatePasswordReset(email) {
-    const user = await User.findOne({ where: { email } });
+    const user = await dbAdapter.findUserByEmail(email);
 
     if (!user) {
       // Don't reveal if email exists
@@ -144,32 +138,41 @@ class AuthService {
     }
 
     const passwordResetToken = generatePasswordResetToken();
+    const userData = this.toPlainUser(user);
 
-    await user.update({
+    await dbAdapter.updateUser(userData.id, {
       passwordResetToken,
       passwordResetTokenExpiry: new Date(Date.now() + 1 * 60 * 60 * 1000),
     });
 
-    const resetUrl = `${process.env.API_BASE_URL}/auth/reset-password/${passwordResetToken}`;
-    await sendEmail(
-      email,
-      'Password Reset',
-      `<p>Click <a href="${resetUrl}">here</a> to reset your password</p>`
-    );
+    const resetUrl = `${this.getClientBaseUrl()}/dashboard/reset-password/${passwordResetToken}`;
+    try {
+      await sendEmail(
+        email,
+        'Password Reset',
+        `<p>Click <a href="${resetUrl}">here</a> to reset your password.</p>`
+      );
+    } catch (emailError) {
+      console.warn('Password reset email failed (demo mode):', emailError.message);
+    }
 
-    return { message: 'Reset link sent to email' };
+    const response = { message: 'Reset link sent to email' };
+    if (process.env.NODE_ENV !== 'production') {
+      response.resetUrl = resetUrl;
+    }
+    return response;
   }
 
   async resetPassword(token, newPassword) {
-    const user = await User.findOne({
-      where: { passwordResetToken: token },
-    });
+    const user = await dbAdapter.findUserByPasswordResetToken(token);
 
     if (!user) {
       throw new ValidationError('Invalid reset token');
     }
 
-    if (new Date() > user.passwordResetTokenExpiry) {
+    const userData = this.toPlainUser(user);
+
+    if (new Date() > new Date(userData.passwordResetTokenExpiry)) {
       throw new ValidationError('Reset token has expired');
     }
 
@@ -181,13 +184,21 @@ class AuthService {
 
     const passwordHash = await hashPassword(newPassword);
 
-    await user.update({
+    const updatedUser = await dbAdapter.updateUser(userData.id, {
       passwordHash,
       passwordResetToken: null,
       passwordResetTokenExpiry: null,
     });
 
-    return user;
+    return this.toPlainUser(updatedUser);
+  }
+
+  getClientBaseUrl() {
+    return process.env.CLIENT_BASE_URL || process.env.API_BASE_URL || `http://localhost:${process.env.PORT || 3000}`;
+  }
+
+  toPlainUser(user) {
+    return user?.toJSON ? user.toJSON() : user?.dataValues || user;
   }
 }
 

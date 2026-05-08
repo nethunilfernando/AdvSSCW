@@ -1,11 +1,8 @@
 const AuthService = require('../services/AuthService');
-const { validationErrorHandler } = require('../utils/validation');
 
 class AuthController {
   async register(req, res, next) {
     try {
-      validationErrorHandler(req, res, () => {});
-
       const { email, password, firstName, lastName } = req.body;
 
       const user = await AuthService.register(email, password, firstName, lastName);
@@ -43,8 +40,6 @@ class AuthController {
 
   async login(req, res, next) {
     try {
-      validationErrorHandler(req, res, () => {});
-
       const { email, password } = req.body;
 
       const result = await AuthService.login(email, password);
@@ -68,6 +63,7 @@ class AuthController {
       res.status(200).json({
         success: true,
         message: result.message,
+        data: result,
       });
     } catch (error) {
       next(error);

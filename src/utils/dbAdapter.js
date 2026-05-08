@@ -55,6 +55,22 @@ const dbAdapter = {
     return await User.findByPk(id);
   },
 
+  async findUserByEmailVerificationToken(token) {
+    if (isDemoMode) {
+      return await mockDb.findUserByEmailVerificationToken(token);
+    }
+    const { User } = require('../models');
+    return await User.findOne({ where: { emailVerificationToken: token } });
+  },
+
+  async findUserByPasswordResetToken(token) {
+    if (isDemoMode) {
+      return await mockDb.findUserByPasswordResetToken(token);
+    }
+    const { User } = require('../models');
+    return await User.findOne({ where: { passwordResetToken: token } });
+  },
+
   async updateUser(id, updates) {
     if (isDemoMode) {
       return await mockDb.updateUser(id, updates);
