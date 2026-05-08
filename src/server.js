@@ -1,6 +1,7 @@
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
+const path = require('path');
 require('dotenv').config();
 
 const sequelize = require('./config/database');
@@ -15,12 +16,23 @@ const authRoutes = require('./routes/auth');
 const profileRoutes = require('./routes/profile');
 const bidRoutes = require('./routes/bid');
 const apiTokenRoutes = require('./routes/apiToken');
+const dashboardRoutes = require('./routes/dashboard');
 
 // Initialize Express app
 const app = express();
 
+// EJS dashboard setup
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
+
 // Security middleware
-app.use(helmet());
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      'upgrade-insecure-requests': null,
+    },
+  },
+}));
 app.use(cors({
   origin: process.env.CORS_ORIGIN?.split(',') || '*',
   credentials: true,
@@ -32,6 +44,7 @@ app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
 // Serve static files for uploads
 app.use('/uploads', express.static('uploads'));
+app.use('/public', express.static(path.join(__dirname, 'public')));
 
 // Rate limiting
 app.use(generalLimiter);
@@ -45,7 +58,12 @@ app.get('/health', (req, res) => {
   });
 });
 
+app.get('/', (req, res) => {
+  res.redirect('/dashboard');
+});
+
 // Routes
+app.use('/dashboard', dashboardRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/profiles', profileRoutes);
 app.use('/api/bids', bidRoutes);

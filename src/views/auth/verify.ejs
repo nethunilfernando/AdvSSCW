@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/public/css/dashboard.css">
+</head>
+<body class="auth-page">
+  <main class="auth-shell">
+    <a class="back-link" href="/dashboard">Back to dashboard</a>
+    <section class="auth-panel" data-token="<%= token %>">
+      <p class="eyebrow">AR Alumni University client</p>
+      <h1>Verify Email</h1>
+      <p id="verifyMessage" class="form-message" role="status">Checking verification link...</p>
+      <div class="auth-links">
+        <a href="/dashboard/login">Login</a>
+        <a href="/dashboard/register">Register</a>
+      </div>
+    </section>
+  </main>
+  <script src="/public/js/verify.js"></script>
+</body>
+</html>
